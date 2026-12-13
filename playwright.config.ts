@@ -15,7 +15,6 @@ export default defineConfig({
   },
   webServer: {
     command: "bun run preview -- --port 4331 --ignore-lock",
-    // Astro 7 forces preview into background mode under an agent, which refuses --ignore-lock. This keeps it in the foreground.
     env: { ASTRO_PREVIEW_BACKGROUND: "1" },
     url: "http://localhost:4331",
     reuseExistingServer: true,

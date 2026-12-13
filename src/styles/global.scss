@@ -17,7 +17,6 @@
 @include layout.vars;
 @include layout.utilities;
 
-// clip, not hidden: no scroll container, so sticky and the scroll engine keep working.
 html,
 body {
   overflow-x: clip;
@@ -35,7 +34,6 @@ body {
   *,
   *::before,
   *::after {
-    // Zero, not short: a short one leaves computed styles stale for a frame.
     animation-duration: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0s !important;

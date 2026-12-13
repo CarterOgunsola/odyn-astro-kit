@@ -1,8 +1,3 @@
-// The telemetry strip: a row of chips fixed top left, development only. Each chip is LABEL::value, the label
-// in the sans, the value in mono, the same rounded-square vocabulary as the tune panel. The strip carries the
-// machine's own readings (time, frame rate, frame cost, memory, largest paint, viewport, the GL stage) and
-// whatever an engine puts on it with `watch`. Shift+H hides and shows it, remembered per tab; `?hud=off`
-// keeps it away for a load.
 import { sample } from "./sampler";
 
 type Reader = () => string | null;
@@ -51,13 +46,10 @@ class _Hud {
     let shown = true;
     try {
       shown = localStorage.getItem("hud") !== "off";
-    } catch {
-      /* private mode */
-    }
+    } catch {}
     el.hidden = !shown;
     document.body.append(el);
 
-    // the machine's own readings, in the order a glance wants them
     this.watch("ut", () => {
       const s = new Date().toLocaleTimeString(undefined, {
         hour: "2-digit",
@@ -94,11 +86,8 @@ class _Hud {
         const last = l.getEntries().at(-1);
         if (last) this.lcp = last.startTime;
       }).observe({ type: "largest-contentful-paint", buffered: true });
-    } catch {
-      /* not supported */
-    }
+    } catch {}
 
-    // frame rate and cost over a half-second window, from the shared outside clock
     this.windowT0 = performance.now();
     this.offSample = sample((dt, now) => {
       this.frames++;
@@ -122,14 +111,12 @@ class _Hud {
         if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
         this.toggle();
       });
-      // a View Transition replaces <body>: the strip re-adopts itself
       document.addEventListener("astro:page-load", () => {
         if (this.el && !this.el.isConnected) document.body.append(this.el);
       });
     }
   }
 
-  /** Put a reading on the strip. The reader returns text, or null to hide the chip. `warn` colours the value. */
   watch(label: string, read: Reader, warn?: (value: string) => boolean): () => void {
     const el = document.createElement("span");
     el.className = "hud__chip";
@@ -165,9 +152,7 @@ class _Hud {
     this.el.hidden = !show;
     try {
       localStorage.setItem("hud", show ? "on" : "off");
-    } catch {
-      /* private mode */
-    }
+    } catch {}
   }
 
   private paintChip(c: Chip) {

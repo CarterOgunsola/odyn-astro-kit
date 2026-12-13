@@ -29,9 +29,6 @@ class _Scroll {
 
   init() {
     if (this.lenis || this.loading) return;
-    // The client router keeps the last position in history.state and restores it on every load, reloads
-    // included. Right for a document, wrong for a page that tells its story from the top (decision 037).
-    // Back and forward between pages still restore, since those are swaps, not loads.
     if (SITE.startAtTop) {
       const st = history.state as { scrollX?: number; scrollY?: number } | null;
       if (st && (st.scrollX || st.scrollY)) history.replaceState({ ...st, scrollX: 0, scrollY: 0 }, "");
@@ -42,7 +39,6 @@ class _Scroll {
       this.loading = null;
       if (gen !== this.generation) return;
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      // autoResize off: the one resize hub feeds Lenis.
       const lenis = new LenisCtor({ autoRaf: false, autoResize: false, smoothWheel: !reduced });
       this.lenis = lenis;
       this.offResize = onResize({ write: () => this.lenis?.resize() });
@@ -116,7 +112,6 @@ class _Scroll {
   private adoptNativeScroll() {
     this.lenis?.resize();
     this.lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
-    // Astro copies <html> attributes on swap, which drops the classes Lenis set.
     if (this.lenis) {
       const cl = document.documentElement.classList;
       cl.add("lenis");

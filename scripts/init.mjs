@@ -58,7 +58,6 @@ if (pkg.starter?.initialised) {
       "git user.name and user.email are not set, so a fresh history cannot be committed. Configure git, or pass --keep-history.",
     );
 
-  // A giget copy or a template repository has no starter history: the stamp falls back to what `bun run release` wrote into package.json, and head stays null.
   const described = git("describe --tags --abbrev=0");
   const stamp = {
     name: "odyn-astro-starter",
@@ -185,7 +184,7 @@ if (args.has("--no-example") && !existsSync(resolve(root, "src/pages/example.ast
   const eng = resolve(root, "src/lib/engines.ts");
   await writeFile(
     eng,
-    `import type { Engine } from "@odyn/engines";\n\n// One entry per heavy module. Add one with: bun run new engine <name>\nexport const ENGINES: Engine[] = [];\n`,
+    `import type { Engine } from "@odyn/engines";\n\nexport const ENGINES: Engine[] = [];\n`,
   );
   console.log("✓ engines.ts emptied");
   await writeFile(

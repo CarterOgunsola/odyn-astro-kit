@@ -1,5 +1,3 @@
-// The one outside clock the instruments share. Decision 016 lets the devkit run its own requestAnimationFrame
-// because it measures the site's clock from outside; this is that loop, started on the first subscriber.
 type Sub = (dt: number, now: number) => void;
 const subs = new Set<Sub>();
 let running = false;

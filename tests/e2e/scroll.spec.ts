@@ -6,7 +6,6 @@ test("the scroll store follows the wheel", async ({ page }) => {
   const readout = page.locator("[data-scroll-debug]");
   await expect(readout).toContainText("limit");
   await page.mouse.move(640, 240);
-  // The conductor holds scroll until idle: keep nudging until it moves.
   await expect
     .poll(
       async () => {

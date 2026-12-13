@@ -67,7 +67,6 @@ for (const f of files.filter((f) => f.endsWith(".astro") || f.endsWith(".ts")))
 const missingRoles = [...usedRoles].filter((r) => !emitted.has(r));
 const spareRoles = [...emitted].filter((r) => !usedRoles.has(r));
 
-// SITE.themeColor and --paper are one value, hand-mirrored, so the check keeps them equal.
 const colorScss = readFileSync(join(root, "src/styles/_color.scss"), "utf8");
 const siteTs = readFileSync(join(root, "src/config/site.ts"), "utf8");
 const papers = [...colorScss.matchAll(/--paper:\s*(#[0-9a-f]{3,8})/gi)].map((m) => m[1].toLowerCase());

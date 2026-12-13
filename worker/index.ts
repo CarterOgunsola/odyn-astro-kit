@@ -3,7 +3,6 @@ type Env = { ASSETS: { fetch: (req: Request) => Promise<Response> } };
 const API_HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
-  // The _headers file never applies to Worker responses, so the API sets its own.
   "x-content-type-options": "nosniff",
   "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
 };

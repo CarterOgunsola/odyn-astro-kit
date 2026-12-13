@@ -20,7 +20,6 @@ const make = (project: string, identity = true) => {
   mkdirSync(join(proj, "scripts"), { recursive: true });
   for (const f of ["scripts/init.mjs", "package.json", "wrangler.jsonc"])
     cpSync(join(root, f), join(proj, f));
-  // A copy has no tags: give it the release stamp a real release writes.
   const pkg = JSON.parse(readFileSync(join(proj, "package.json"), "utf8"));
   pkg.starter = { ...pkg.starter, ref: "v0.0.0-test", date: "2026-09-04" };
   writeFileSync(join(proj, "package.json"), `${JSON.stringify(pkg, null, 2)}\n`);

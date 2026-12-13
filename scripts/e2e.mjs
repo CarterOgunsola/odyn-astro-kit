@@ -1,4 +1,3 @@
-// Playwright runs the installed Chrome. A machine without it skips here so validate stays green; CI installs Chrome and fails instead.
 import { execSync, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";

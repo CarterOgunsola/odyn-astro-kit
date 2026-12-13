@@ -19,7 +19,6 @@ test("init --handoff strips the personal tooling and validates green", () => {
     .map((d) => `--exclude ${d}`)
     .join(" ");
   execSync(`rsync -a ${excluded} "${root}/" "${proj}/"`);
-  // A copy has no tags: give it the release stamp a real release writes.
   stampRelease(proj);
   const gitconfig = join(dir, "gitconfig");
   writeFileSync(gitconfig, "[user]\n\tname = test\n\temail = test@example.com\n");

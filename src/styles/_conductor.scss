@@ -19,7 +19,6 @@ html[data-conductor="boot"] .conductor,
 html[data-conductor="fast"] .conductor {
   visibility: visible;
   pointer-events: auto;
-  // Failsafe if JS never runs. The conductor cancels it with .is-js.
   animation: conductor-failsafe 0.5s var(--ease-out-quad) 4s forwards;
 }
 .conductor.is-js {

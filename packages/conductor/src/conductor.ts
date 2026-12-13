@@ -145,7 +145,6 @@ class _Conductor {
     if (w.__conductorBound) return;
     w.__conductorBound = true;
 
-    // Capture phase, so it runs before Astro's popstate handler dispatches before-preparation.
     window.addEventListener(
       "popstate",
       (e) => {
@@ -161,7 +160,6 @@ class _Conductor {
       if (e.persisted && this.state !== "idle") this.forceClear();
     });
 
-    // Guard clicks here at capture. Cancelling astro:before-preparation instead makes Astro hard-load the page.
     document.addEventListener(
       "click",
       (e) => {

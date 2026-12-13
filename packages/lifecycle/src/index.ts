@@ -131,7 +131,6 @@ export function createApp(opts: AppOptions) {
   const w = window as unknown as { __odynApp?: boolean };
   if (w.__odynApp) return { mount, unmount };
   w.__odynApp = true;
-  // astro:page-load fires on the first load and after every swap.
   document.addEventListener("astro:page-load", mount);
   document.addEventListener("astro:before-swap", unmount);
   return { mount, unmount };

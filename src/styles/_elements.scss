@@ -61,7 +61,6 @@ h1:focus:not(:focus-visible),
 h2:focus:not(:focus-visible) {
   outline: none;
 }
-// The heading inside carries the focus cue.
 main:focus-visible {
   outline: none;
 }

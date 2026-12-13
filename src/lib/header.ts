@@ -5,7 +5,6 @@ class _Header {
 
   init() {
     this.root = document.querySelector<HTMLElement>("[data-header]");
-    // Capture phase, or the client router handles the click first.
     document.addEventListener(
       "click",
       (e) => {

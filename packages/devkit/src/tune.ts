@@ -1,17 +1,3 @@
-// The tune panel: the taste tool behind ?tune=<name>. Fully inert without the query (returns null: zero DOM,
-// zero listeners). Rows drive numeric dials; every change calls onChange with the full board.
-//
-// THE PILL IS THE SLIDER. Each dial is one rounded row whose fill is the value, the label rides inside the
-// fill, a hairline caret marks its edge, discrete dials show a tick per step past the fill, the readout sits
-// at the right. A drag anywhere on the row scrubs RELATIVE to the value (no jump on the press; Alt = fine,
-// x0.1), arrows step it (Shift x10, Home/End the ends), the readout is typed (click, Enter commits, Esc
-// cancels), an Alt-click or a double-click puts the one dial back to its baked value. Rows come in GROUPS
-// (collapsible, remembered per tab), a find field filters, SAVE writes the board to src/tune/<name>.json
-// through the dev server, COPY hands back only what moved (the bake diff), ALL the whole board, RESET the
-// defaults; the head drags the panel and its spot is remembered. Labels are sans (the house voice), readouts
-// mono (the instrument's one legal use). Ported from carter-2026's panel of 2026-09-10; SAVE is this
-// starter's addition (decision 035).
-
 export type TuneRow = {
   key: string;
   label: string;
@@ -19,21 +5,15 @@ export type TuneRow = {
   max: number;
   step: number;
   value: number;
-  /** shown after the readout ("°", "ms", "px") */
   unit?: string;
-  /** the dial's one-line why, the row's title */
   hint?: string;
-  /** a toggle is a row with a switch: value 0 | 1 (min/max/step ignored) */
   kind?: "dial" | "toggle";
 };
 export type TuneGroup = { group: string; rows: TuneRow[] };
 export type TuneOpts = {
-  /** which bottom corner the panel starts in (end = right) */
   side?: "start" | "end";
-  /** re-adopt the panel after a View Transition replaces <body> */
   persist?: boolean;
 };
-/** a toggle row, sugar over TuneRow */
 export const tuneToggle = (key: string, label: string, value: boolean, hint?: string): TuneRow => ({
   key,
   label,
@@ -45,7 +25,6 @@ export const tuneToggle = (key: string, label: string, value: boolean, hint?: st
   kind: "toggle",
 });
 
-// The four glyphs, inlined: a package cannot reach the site's icon folder.
 const STROKE =
   'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"';
 const svg = (d: string) =>
@@ -56,7 +35,6 @@ const chevRight = svg("M9 4l6.59 6.59a2 2 0 0 1 0 2.82L9 20");
 const target = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${STROKE}><circle cx="12" cy="12" r="9.25"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r=".75"/></svg>`;
 
 const STYLE_ID = "tune-panel-style";
-// radii are concentric: row 6 + the rows' 10 inset = the panel's 16. No pills: the house is rounded squares.
 const CSS = `
 .tune{position:fixed;inset-block-end:16px;inset-inline-end:16px;z-index:3000;width:296px;max-height:min(84vh,920px);display:flex;flex-direction:column;background:var(--surface);border-radius:16px;box-shadow:0 0 0 1px var(--line),var(--shadow-modal);color:var(--ink);font:var(--fw-regular,400) 12px/1.3 var(--font-sans,system-ui);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;--ease-out:cubic-bezier(.23,1,.32,1)}
 .tune__head{display:flex;align-items:center;gap:6px;padding:10px 10px 10px 14px;border-bottom:1px solid var(--line);cursor:grab;touch-action:none}
@@ -131,7 +109,6 @@ function injectStyle() {
 
 const isGrouped = (rows: TuneRow[] | TuneGroup[]): rows is TuneGroup[] =>
   rows.length > 0 && "rows" in rows[0];
-// the readout's precision follows the step: 0.005 → 3 places, 5 → 0
 const places = (step: number) => Math.max(0, Math.min(6, Math.ceil(-Math.log10(step) - 1e-9)));
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const TICKS_MAX = 16; // a dial with this many steps or fewer shows a tick per step
@@ -148,9 +125,7 @@ const store = {
   set(k: string, v: unknown) {
     try {
       localStorage.setItem(k, JSON.stringify(v));
-    } catch {
-      /* private mode */
-    }
+    } catch {}
   },
 };
 
@@ -177,7 +152,6 @@ export function tunePanel(
   el.className = "tune";
   el.setAttribute("data-lenis-prevent", "");
 
-  // the head: title, save / copy / all / reset
   const head = document.createElement("div");
   head.className = "tune__head";
   const title = document.createElement("span");
@@ -214,7 +188,6 @@ export function tunePanel(
       })
         .then((r) => {
           if (!r.ok) throw new Error(String(r.status));
-          // the file is the new baked state: nothing has moved from it
           Object.assign(defaults, board);
           for (const r of all) paint(r);
           paintCounts();
@@ -242,7 +215,6 @@ export function tunePanel(
   });
   head.append(title, saveBtn, copyBtn, allBtn, resetBtn);
 
-  // the tools: find, fold, focus
   const tools = document.createElement("div");
   tools.className = "tune__tools";
   const find = document.createElement("input");
@@ -250,9 +222,6 @@ export function tunePanel(
   find.type = "search";
   find.placeholder = "find a dial";
   find.setAttribute("aria-label", "find a dial");
-  // fold: ONE toggle. Its glyph is the action left (outward chevrons while any group is shut = open all;
-  // inward once all are open = shut all), the two glyphs cross-fading in place. Beside it FOCUS: one group
-  // at a time; opening a group shuts the others (remembered per tab). No motion on the groups themselves.
   const fold = document.createElement("div");
   fold.className = "tune__fold";
   const foldBtn = (tip: string, fn: () => void) => {
@@ -314,7 +283,6 @@ export function tunePanel(
   fold.append(foldToggle, focusBtn);
   tools.append(find, movedEl, fold);
 
-  // the body: groups of rows
   const body = document.createElement("div");
   body.className = "tune__body";
   const closedKey = `tune:${name}:closed`;
@@ -337,7 +305,6 @@ export function tunePanel(
     }
     const p = ((clamp(v, r.min, r.max) - r.min) / (r.max - r.min)) * 100;
     e.fill.style.setProperty("--p", `${p.toFixed(3)}%`);
-    // the caret would cross the label: the fill's own edge marks the value there
     const x = (p / 100) * e.row.clientWidth - 5;
     e.fill.toggleAttribute("data-nocaret", x > 16 && x < 22 + e.text.offsetWidth + 6);
     e.num.textContent = fmt(r, v);
@@ -354,8 +321,6 @@ export function tunePanel(
       g.movedEl.textContent = m ? String(m) : "";
     }
   };
-  // anim: a reset or a typed value glides the fill (a jump the eye must follow); a scrub is the hand's and
-  // a key step lands with the key, both without a transition
   const set = (r: TuneRow, v: number, anim = false) => {
     board[r.key] = v;
     rowEls.get(r.key)!.row.toggleAttribute("data-anim", anim);
@@ -440,8 +405,6 @@ export function tunePanel(
       row.title = `${r.key}${r.hint ? ` :: ${r.hint}` : ""} · baked ${fmt(r, defaults[r.key])} · drag to scrub (Alt = fine) · Alt-click or double-click resets`;
       const fill = document.createElement("div");
       fill.className = "tune__fill";
-      // a tick per step for a discrete dial (the interior steps; the ends are the row's own ends), under
-      // the fill so the fill covers the steps already taken
       let ticksEl: HTMLElement | null = null;
       const steps = Math.round((r.max - r.min) / r.step);
       if (steps <= TICKS_MAX) {
@@ -475,8 +438,6 @@ export function tunePanel(
       row.append(label, val);
       rowEls.set(r.key, { row, fill, num, text });
 
-      // THE SCRUB: relative to the value, never a jump to the pointer. The full row width is the dial's
-      // range, Alt makes it a tenth.
       let drag: { id: number; x0: number; v0: number; moved: boolean } | null = null;
       row.onpointerdown = (e) => {
         if (drag || e.button !== 0 || (e.target as Element).closest(".tune__val")) return;
@@ -500,7 +461,6 @@ export function tunePanel(
       };
       row.onpointerup = row.onpointercancel = (e) => {
         if (!drag || e.pointerId !== drag.id) return;
-        // an Alt click (no travel) puts this one dial back to its baked value; an Alt drag is the fine scrub
         if (!drag.moved && e.altKey && e.type === "pointerup") {
           set(r, defaults[r.key], true);
           onChange(board);
@@ -529,8 +489,6 @@ export function tunePanel(
         set(r, snap(r, clamp(v, r.min, r.max))); // a key lands with the key, no glide
         onChange(board);
       };
-      // the readout is typed: click, type, Enter (Esc puts it back). A typed value may sit past the row's
-      // range; the fill shows its end.
       val.onpointerdown = (e) => e.stopPropagation();
       val.onclick = () => {
         if (val.querySelector("input")) return;
@@ -564,8 +522,6 @@ export function tunePanel(
       };
       rowsEl.append(row);
       paint(r);
-      // once laid out: the ticks live in the open run between the label and the readout, and the caret rule
-      // sees the label's true width
       requestAnimationFrame(() => {
         if (ticksEl)
           ticksEl.style.clipPath = `inset(0 ${val.offsetWidth + 2}px 0 ${22 + text.offsetWidth + 2}px)`;
@@ -579,7 +535,6 @@ export function tunePanel(
   paintCounts();
   paintFold();
 
-  // find: filters rows by label or key; a matching group opens for the search
   const filter = () => {
     const q = find.value.trim().toLowerCase();
     for (const g of groupEls) {
@@ -603,7 +558,6 @@ export function tunePanel(
     e.stopPropagation();
   };
 
-  // the head drags the panel; its spot is remembered per tab
   const posKey = `tune:${name}:pos`;
   const pos = store.get<{ x: number; y: number } | null>(posKey, null);
   const place = (x: number, y: number) => {
@@ -637,11 +591,9 @@ export function tunePanel(
     el.style.insetInlineEnd = "auto";
     el.style.insetInlineStart = "16px";
   }
-  // keys typed into the panel are the panel's (the machine behind it listens to the window)
   el.addEventListener("keydown", (e) => e.stopPropagation());
   document.body.append(el);
   if (pos) place(pos.x, pos.y);
-  // a View Transition replaces <body>: the panel re-adopts itself so a dial survives a real nav
   const readopt = () => {
     if (!el.isConnected) document.body.append(el);
   };

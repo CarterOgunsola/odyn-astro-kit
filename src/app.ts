@@ -1,4 +1,3 @@
-// Cancel the CSS failsafe as soon as the app chunk runs, not at window load.
 document.querySelector("[data-conductor-panel]")?.classList.add("is-js");
 
 import "lenis/dist/lenis.css";

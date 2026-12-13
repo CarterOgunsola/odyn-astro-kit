@@ -20,7 +20,6 @@ export class LineSplit {
         if (this.measuredW) this.split(this.measuredW);
       },
     });
-    // Only while fonts still load: on a warm cache fonts.ready resolves inside the reveal dispatch and would drop the spans the tween holds.
     if (document.fonts && document.fonts.status !== "loaded") {
       void document.fonts.ready.then(() => this.resplitWhenSettled());
     }
