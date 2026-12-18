@@ -165,7 +165,7 @@ class _Conductor {
     window.addEventListener(
       "popstate",
       (e) => {
-        this.uaSwipe = !!(e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition;
+        this.uaSwipe = Boolean((e as { hasUAVisualTransition?: unknown }).hasUAVisualTransition);
       },
       { capture: true },
     );
@@ -183,9 +183,7 @@ class _Conductor {
         if (this.disabled || e.defaultPrevented) return;
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         const a = (e.target as Element | null)?.closest?.("a[href], area[href]") as
-          | HTMLAnchorElement
-          | SVGAElement
-          | null;
+          HTMLAnchorElement | SVGAElement | null;
         if (!a) return;
         const href = a instanceof HTMLElement ? a.href : a.href.baseVal;
         if (!href) return;
@@ -336,7 +334,7 @@ class _Conductor {
         : 1;
     if (this.state === "revealing" && this.tl) {
       const rt = this.tl as gsap.core.Timeline;
-      rt.getTweensOf(this.panel!).forEach((t) => t.kill());
+      rt.getTweensOf(this.panel).forEach((t) => t.kill());
       if (this.idleCall) rt.remove(this.idleCall);
     }
     this.tl = null;
@@ -521,7 +519,7 @@ class _Conductor {
     if (!this.dbg) return;
     const ms = (a: number, b: number) => (a && b && b >= a ? `${Math.round(b - a)}ms` : "-");
     const src = this.trigger.source;
-    const tag = src ? `<${src.tagName.toLowerCase()}${src.id ? "#" + src.id : ""}>` : "-";
+    const tag = src ? `<${src.tagName.toLowerCase()}${src.id ? `#${src.id}` : ""}>` : "-";
     this.dbg.textContent = [
       `state ${this.state}${this.inFlight ? " · in flight" : ""}${this.rehearsal ? " · rehearsal" : ""}`,
       `nav   ${this.trigger.type} via ${tag}`,
