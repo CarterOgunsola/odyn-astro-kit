@@ -6,8 +6,10 @@ const WS = /[ \t\n\r\f]+/;
 export class LineSplit {
   private original: string;
   private hidden = true;
+  private destroyed = false;
   private offResize: () => void;
   private measuredW = 0;
+  private splitW = 0;
 
   constructor(private el: HTMLElement) {
     this.original = el.innerHTML;
@@ -17,11 +19,11 @@ export class LineSplit {
         this.measuredW = this.el.isConnected ? this.contentWidth() : 0;
       },
       write: () => {
-        if (this.measuredW) this.split(this.measuredW);
+        if (this.measuredW && this.measuredW !== this.splitW) this.split();
       },
     });
     if (document.fonts && document.fonts.status !== "loaded") {
-      void document.fonts.ready.then(() => this.resplitWhenSettled());
+      document.fonts.ready.then(() => this.resplitWhenSettled());
     }
   }
 
@@ -33,20 +35,25 @@ export class LineSplit {
     this.hidden = false;
   }
 
+  conceal() {
+    this.hidden = true;
+  }
+
   destroy() {
+    this.destroyed = true;
     this.offResize();
     this.el.innerHTML = this.original;
   }
 
   private resplitWhenSettled() {
-    if (!this.el.isConnected) return;
+    if (this.destroyed || !this.el.isConnected) return;
     const active = gsap.getTweensOf(this.lines()).filter((t) => t.isActive());
     if (!active.length) {
       this.split();
       return;
     }
-    void Promise.all(active.map((t) => t.then(() => null))).then(() => {
-      if (this.el.isConnected) this.split();
+    Promise.all(active.map((t) => t.then())).then(() => {
+      if (!this.destroyed && this.el.isConnected) this.split();
     });
   }
 
@@ -57,16 +64,20 @@ export class LineSplit {
       parseFloat(cs.paddingRight) +
       parseFloat(cs.borderLeftWidth) +
       parseFloat(cs.borderRightWidth);
-    return this.el.getBoundingClientRect().width - (Number.isFinite(inner) ? inner : 0);
+    const pad = Number.isFinite(inner) ? inner : 0;
+    const used = parseFloat(cs.width);
+    if (!Number.isFinite(used)) return this.el.getBoundingClientRect().width - pad;
+    return cs.boxSizing === "border-box" ? used - pad : used;
   }
 
-  private split(knownWidth?: number) {
+  private split() {
     const el = this.el;
+    this.splitW = this.contentWidth();
     const src = document.createElement("div");
     src.innerHTML = this.original;
-    const esc = (t: string) => t.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-    const EL = "\uE000";
-    const BR = "\uE001";
+    const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const EL = "\u0001";
+    const BR = "\u0002";
     const els: HTMLElement[] = [];
     let flat = "";
     src.childNodes.forEach((n) => {
@@ -83,62 +94,50 @@ export class LineSplit {
     const tokens = flat.trim().split(WS).filter(Boolean);
     if (!tokens.length) return;
 
-    const cs = getComputedStyle(el);
-    const ghost = document.createElement("div");
-    ghost.style.cssText =
-      "position:absolute;visibility:hidden;white-space:nowrap;" +
-      `font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};` +
-      `font-style:${cs.fontStyle};letter-spacing:${cs.letterSpacing};word-spacing:${cs.wordSpacing};` +
-      `text-transform:${cs.textTransform}`;
-    document.body.append(ghost);
-    const measure = (html: string) => {
-      ghost.innerHTML = html;
-      return ghost.getBoundingClientRect().width;
-    };
-    const width = knownWidth ?? this.contentWidth();
-
-    const words: string[] = [];
-    for (const t of tokens) {
-      const m = t.match(/^([^\uE000]*)\uE000(\d+)\uE000([^\uE000]*)$/);
-      if (!m) {
-        words.push(t.replaceAll(/\uE000(\d+)\uE000/g, (mm, i) => els[+i]?.outerHTML ?? mm));
-        continue;
-      }
-      const [, before, idx, after] = m;
-      const node = els[+idx];
-      if (!node) continue;
-      if (measure(before + node.outerHTML + after) <= width) {
-        words.push(before + node.outerHTML + after);
-        continue;
-      }
-      const parts = (node.textContent ?? "").split(WS).filter(Boolean);
-      parts.forEach((part, i) => {
+    const parts = (t: string) => t.match(/^([^\u0001]*)\u0001(\d+)\u0001([^\u0001]*)$/);
+    const whole = (t: string) => t.replace(/\u0001(\d+)\u0001/g, (mm, i) => els[+i]?.outerHTML ?? mm);
+    const perWord = (t: string): string[] => {
+      const m = parts(t);
+      const node = m ? els[+(m[2] ?? -1)] : undefined;
+      if (!m || !node) return [whole(t)];
+      const inner = (node.textContent ?? "").split(WS).filter(Boolean);
+      return inner.map((part, i) => {
         const clone = node.cloneNode(false) as HTMLElement;
         clone.textContent = part;
-        const lead = i === 0 ? before : "";
-        const tail = i === parts.length - 1 ? after : "";
-        words.push(lead + clone.outerHTML + tail);
+        return (i === 0 ? (m[1] ?? "") : "") + clone.outerHTML + (i === inner.length - 1 ? (m[3] ?? "") : "");
       });
+    };
+
+    const layout = (words: string[]) => {
+      el.innerHTML = words.map((w, i) => (w === BR ? "<br>" : `<span data-w="${i}">${w}</span>`)).join(" ");
+      return [...el.querySelectorAll<HTMLElement>(":scope > [data-w]")].map((s) => {
+        const only = s.childNodes.length === 1 ? s.firstElementChild : null;
+        const box = only instanceof HTMLElement && getComputedStyle(only).display !== "inline" ? only : null;
+        return {
+          i: Number(s.dataset.w),
+          top: (box ?? s).offsetTop,
+          wraps: !box && s.getClientRects().length > 1,
+        };
+      });
+    };
+
+    let words = tokens.map((t) => (t === BR ? BR : whole(t)));
+    let placed = layout(words);
+    if (placed.some((p) => p.wraps)) {
+      words = tokens.flatMap((t, i) =>
+        t === BR ? [BR] : placed.find((p) => p.i === i)?.wraps ? perWord(t) : [whole(t)],
+      );
+      placed = layout(words);
     }
 
     const lines: string[] = [];
-    let line = "";
-    for (const w of words) {
-      if (w === BR) {
-        lines.push(line || "&nbsp;");
-        line = "";
-        continue;
-      }
-      const probe = line ? `${line} ${w}` : w;
-      if (measure(probe) > width && line) {
-        lines.push(line);
-        line = w;
-      } else {
-        line = probe;
-      }
+    let top = Number.NaN;
+    for (const p of placed) {
+      const w = words[p.i] ?? "";
+      if (lines.length && Math.abs(p.top - top) < 2) lines[lines.length - 1] += ` ${w}`;
+      else lines.push(w);
+      top = p.top;
     }
-    if (line) lines.push(line);
-    ghost.remove();
 
     const y = this.hidden ? 110 : 0;
     el.innerHTML = lines
