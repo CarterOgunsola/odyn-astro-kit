@@ -1,10 +1,13 @@
 {
   "name": "@odyn/devkit",
-  "version": "0.1.0",
-  "description": "Development instruments, never shipped: a grid overlay that draws the site's own layout tokens, a tune panel behind ?tune=<name>, a telemetry strip top left (Shift+H), and a frame and long-task probe behind ?perf.",
+  "version": "0.2.0",
+  "description": "Zero-dependency creative engineering devkit: unified Dev and Studio tuning UI, 24fps motion fields, tool rail, telemetry HUD, scroll timeline, layout grid, perf probe, and ZIP export.",
   "type": "module",
-  "private": true,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./save": "./src/save.ts",
+    "./hud": "./src/hud.ts",
+    "./timeline": "./src/timeline.ts",
+    "./rail": "./src/rail.ts"
   }
 }
