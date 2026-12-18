@@ -24,7 +24,7 @@ export type RevealTiming = {
 const timing: RevealTiming = {
   duration: 1.3,
   ease: "expo.out",
-  fade: 1.0,
+  fade: 1,
   lift: 16,
   line: 0.06,
   item: 0.04,
