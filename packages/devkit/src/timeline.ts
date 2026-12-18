@@ -348,11 +348,14 @@ export function timeline(reels: TimelineReel[], opts: TimelineOpts = {}): (() =>
     for (const s of segs) {
       if (s.type !== "move") continue;
       const f = s.factor ?? 1;
-      if (run && run.factor === f) run.end = s.end;
-      else {
-        if (run && run.factor !== 1) bands.push(run);
-        run = { start: s.start, end: s.end, factor: f };
+      if (run) {
+        if (run.factor === f) {
+          run.end = s.end;
+          continue;
+        }
+        if (run.factor !== 1) bands.push(run);
       }
+      run = { start: s.start, end: s.end, factor: f };
     }
     if (run && run.factor !== 1) bands.push(run);
     for (const b of bands) {
@@ -420,8 +423,8 @@ export function timeline(reels: TimelineReel[], opts: TimelineOpts = {}): (() =>
   const push = (persist = true) => {
     if (persist) drafts.set(active.board, board);
     active.setCues(board);
-    if (rowNames().join() !== [...rowEls.keys()].join()) paintCues();
-    else paintBars();
+    if (rowNames().join(",") === [...rowEls.keys()].join(",")) paintBars();
+    else paintCues();
   };
   const setEnd = (name: string, end: End, frame: number, persist = true) => {
     const f = clamp(Math.round(frame), 0, last());
@@ -458,7 +461,12 @@ export function timeline(reels: TimelineReel[], opts: TimelineOpts = {}): (() =>
     paintBars();
     if (name) rowEls.get(name)?.bar.focus({ preventScroll: true });
   };
-  const drag = (target: HTMLElement, e: PointerEvent, move: (ev: PointerEvent) => void, onEnd?: () => void) => {
+  const drag = (
+    target: HTMLElement,
+    e: PointerEvent,
+    move: (ev: PointerEvent) => void,
+    onEnd?: () => void,
+  ) => {
     target.setPointerCapture(e.pointerId);
     const up = () => {
       target.removeEventListener("pointermove", move);
@@ -656,7 +664,7 @@ export function timeline(reels: TimelineReel[], opts: TimelineOpts = {}): (() =>
   el.addEventListener("keydown", (e) => {
     e.stopPropagation();
     const t = e.target as HTMLElement | null;
-    if (t && t.tagName === "INPUT") return;
+    if (t?.tagName === "INPUT") return;
     const by = e.shiftKey ? 10 : 1;
     if (e.key === "Escape") return select(null);
     if (e.code === "Comma" || e.code === "Period") {
@@ -716,7 +724,15 @@ export function timeline(reels: TimelineReel[], opts: TimelineOpts = {}): (() =>
     document.documentElement.style.setProperty("--devkit-dock", `${el.offsetHeight}px`);
   };
   const onKey = (e: KeyboardEvent) => {
-    if (!e.shiftKey || (e.key !== "T" && e.key !== "t") || e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
+    if (
+      !e.shiftKey ||
+      (e.key !== "T" && e.key !== "t") ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.altKey ||
+      isTypingTarget(e.target)
+    )
+      return;
     setFolded(!el.hasAttribute("data-folded"));
   };
   document.addEventListener("keydown", onKey);

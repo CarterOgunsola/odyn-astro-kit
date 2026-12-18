@@ -130,8 +130,7 @@ export function createTune(opts: CreateTuneOptions): TuneHandle {
   const draggable = opts.draggable ?? mode === "dev";
   if (draggable) root.dataset.draggable = "";
 
-  const cleanups: (() => void)[] = [];
-  cleanups.push(() => themeObserver?.disconnect());
+  const cleanups: (() => void)[] = [() => themeObserver?.disconnect()];
   const watchers: { fn: () => void; owner: Node; live: boolean }[] = [];
   const watch = (fn: () => void, owner: Node) => {
     watchers.push({ fn, owner, live: false });
@@ -235,7 +234,7 @@ export function createTune(opts: CreateTuneOptions): TuneHandle {
   const adaptiveSlots: { slot: HTMLDivElement; row: ChoiceControl; dispose: (() => void)[] }[] = [];
 
   const getDefaultFor = (key?: string) => {
-    if (!key) return undefined;
+    if (!key) return;
     if (cachedDefaults) return cachedDefaults[key];
     return opts.readDefaults?.()[key];
   };
@@ -422,7 +421,7 @@ export function createTune(opts: CreateTuneOptions): TuneHandle {
       const off = !!row.disabled?.();
       for (const item of items) {
         const ref = made.get(item.value)!;
-        ref.btn.setAttribute("aria-pressed", String(!!row.get(item.value)));
+        ref.btn.setAttribute("aria-pressed", String(row.get(item.value)));
         ref.btn.disabled = off;
         if (ref.name.textContent !== item.text) ref.name.textContent = item.text;
         const src = row.src?.(item.value) ?? "";
@@ -484,7 +483,8 @@ export function createTune(opts: CreateTuneOptions): TuneHandle {
         text.textContent = err ? "Failed" : item.done;
         live.textContent = err ? `${was} failed` : item.done;
         if (err) {
-          statusEl.textContent = err instanceof Error ? err.message : String(err);
+          statusEl.textContent =
+            err instanceof Error ? err.message : typeof err === "string" ? err : "Save failed";
           statusEl.dataset.tone = "warn";
         }
         window.setTimeout(() => {
@@ -603,7 +603,7 @@ export function createTune(opts: CreateTuneOptions): TuneHandle {
     }
     if (row.kind === "choice") {
       const opt = row.options().find((o) => o.value === row.get());
-      return opt ? (opt.short || opt.text) : row.fallback ?? row.get();
+      return opt ? opt.short || opt.text : (row.fallback ?? row.get());
     }
     return "";
   };
@@ -884,7 +884,12 @@ export function createTune(opts: CreateTuneOptions): TuneHandle {
     handleTarget.addEventListener("pointercancel", (e) => finishSheetDrag(e, false));
   }
   cleanups.push(
-    attachTooltip(foldBtn, () => (root.hasAttribute("data-folded") ? "Expand" : "Collapse"), opts.foldKey ?? "", "below"),
+    attachTooltip(
+      foldBtn,
+      () => (root.hasAttribute("data-folded") ? "Expand" : "Collapse"),
+      opts.foldKey ?? "",
+      "below",
+    ),
   );
   top.append(foldBtn);
 
@@ -899,7 +904,11 @@ export function createTune(opts: CreateTuneOptions): TuneHandle {
     });
     top.addEventListener("pointermove", (e) => {
       if (!drag || e.pointerId !== drag.id) return;
-      const nx = clamp(drag.left + (e.clientX - drag.x), 8, Math.max(8, window.innerWidth - root.offsetWidth - 8));
+      const nx = clamp(
+        drag.left + (e.clientX - drag.x),
+        8,
+        Math.max(8, window.innerWidth - root.offsetWidth - 8),
+      );
       const ny = clamp(drag.top + (e.clientY - drag.y), 8, Math.max(8, window.innerHeight - 48));
       root.style.insetInlineEnd = "auto";
       root.style.insetBlockEnd = "auto";
@@ -1108,10 +1117,12 @@ export function createTune(opts: CreateTuneOptions): TuneHandle {
   window.addEventListener("resize", onWinResize, { passive: true });
   cleanups.push(() => window.removeEventListener("resize", onWinResize));
 
-  const visibleCards = opts.cards
-    .filter((c) => !c.modes || c.modes.includes(mode))
-    .map((c) => ({ ...c, rows: c.rows.filter((r) => !r.modes || r.modes.includes(mode)) }))
-    .filter((c) => c.rows.length > 0);
+  const visibleCards: CardSpec[] = [];
+  for (const c of opts.cards) {
+    if (c.modes && !c.modes.includes(mode)) continue;
+    const rows = c.rows.filter((r) => !r.modes || r.modes.includes(mode));
+    if (rows.length > 0) visibleCards.push({ ...c, rows });
+  }
 
   for (const spec of visibleCards) {
     const builtRows = spec.rows.map((r) => buildRow(r, spec.title));
@@ -1207,7 +1218,10 @@ export function createTune(opts: CreateTuneOptions): TuneHandle {
       options.length * (widest + 12) + (options.length - 1) * 2 + 4 <= segBudget;
     const kind = fits ? "seg" : "menu";
     if (slot.dataset.kind === kind && slot.dataset.sig === sig) return;
-    if (slot.dataset.kind && (slot.contains(document.activeElement) || (activePopup && slot.contains(activePopup.trigger)))) {
+    if (
+      slot.dataset.kind &&
+      (slot.contains(document.activeElement) || (activePopup && slot.contains(activePopup.trigger)))
+    ) {
       return;
     }
     for (const fn of entry.dispose.splice(0)) fn();

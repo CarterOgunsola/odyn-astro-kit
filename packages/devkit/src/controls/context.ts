@@ -267,7 +267,10 @@ export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.ma
 
 export function isTypingTarget(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
-  return !!(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable));
+  return !!(
+    el &&
+    (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable)
+  );
 }
 
 export const placesOf = (step: number) => {
@@ -316,7 +319,8 @@ export async function copyText(text: string): Promise<boolean> {
   area.select();
   let ok = false;
   try {
-    ok = document.execCommand("copy");
+    const exec = Reflect.get(document, "execCommand") as ((cmd: string) => boolean) | undefined;
+    if (typeof exec === "function") ok = exec.call(document, "copy");
   } catch {}
   area.remove();
   return ok;

@@ -1,10 +1,7 @@
 export type BoardValue = number | string | boolean;
 export type BoardValues = Record<string, BoardValue>;
 
-export type QueryBound =
-  | { min: number; max: number }
-  | { options: readonly string[] }
-  | { hex: true };
+export type QueryBound = { min: number; max: number } | { options: readonly string[] } | { hex: true };
 
 export type QueryBounds = Record<string, QueryBound>;
 
@@ -24,7 +21,7 @@ export function sameShape(base: unknown, candidate: unknown): boolean {
     if (baseKeys.length !== candKeys.length) return false;
     return baseKeys.every((key, i) => key === candKeys[i] && sameShape(baseObj[key], candObj[key]));
   }
-  if (typeof base === "number") return Number.isFinite(candidate as number);
+  if (typeof base === "number") return Number.isFinite(candidate);
   return true;
 }
 
@@ -81,7 +78,7 @@ export function postBoard(
 export function serializeBoardQuery(
   values: BoardValues,
   defaults: BoardValues,
-  baseHref = typeof location !== "undefined" ? location.href : "http://localhost/",
+  baseHref = typeof location === "undefined" ? "http://localhost/" : location.href,
   prefix = "",
 ): string {
   const url = new URL(baseHref);
@@ -95,7 +92,7 @@ export function serializeBoardQuery(
 
 export function readBoardQuery<T extends BoardValues>(
   defaults: T,
-  search = typeof location !== "undefined" ? location.search : "",
+  search = typeof location === "undefined" ? "" : location.search,
   opts: { prefix?: string; bounds?: QueryBounds } = {},
 ): T {
   const out: BoardValues = { ...defaults };

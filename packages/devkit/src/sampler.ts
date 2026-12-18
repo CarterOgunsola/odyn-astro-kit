@@ -16,7 +16,7 @@ function stopLoop() {
 
 function tick(now: number) {
   rafId = 0;
-  if (!subs.size || (typeof document !== "undefined" && document.hidden)) {
+  if (!subs.size || globalThis.document?.hidden) {
     running = false;
     last = 0;
     return;
@@ -41,7 +41,7 @@ function tick(now: number) {
 
 function ensureLoop() {
   if (running || !subs.size) return;
-  if (typeof document !== "undefined" && document.hidden) return;
+  if (globalThis.document?.hidden) return;
   running = true;
   last = 0;
   rafId = requestAnimationFrame(tick);

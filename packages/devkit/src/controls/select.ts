@@ -91,7 +91,10 @@ export function buildSelectControl(
       list.append(sep, act);
     }
 
-    let active = Math.max(0, options.findIndex((o) => o.value === row.get()));
+    let active = Math.max(
+      0,
+      options.findIndex((o) => o.value === row.get()),
+    );
     let typed = "";
     let typedAt = 0;
 
@@ -186,7 +189,7 @@ export function buildSelectControl(
 
   ctx.watch(() => {
     const opt = row.options().find((x) => x.value === row.get());
-    const t = opt ? opt.text : row.fallback ?? row.get();
+    const t = opt ? opt.text : (row.fallback ?? row.get());
     if (text.textContent !== t) text.textContent = t;
     trigger.disabled = !!row.disabled?.();
     trigger.toggleAttribute("data-changed", ctx.isDirty(row));

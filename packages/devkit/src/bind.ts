@@ -1,8 +1,4 @@
-import type {
-  ChoiceOption,
-  ControlSpec,
-  TuneMode,
-} from "./controls/context";
+import type { ChoiceOption, ControlSpec, TuneMode } from "./controls/context";
 
 export type RangeTuple =
   | readonly [min: number, max: number]
@@ -62,10 +58,15 @@ export type FieldDef =
       modes?: TuneMode[];
     };
 
-export type BindSchema<T extends Record<string, number | string | boolean>> = Partial<Record<keyof T, FieldDef>>;
+export type BindSchema<T extends Record<string, number | string | boolean>> = Partial<
+  Record<keyof T, FieldDef>
+>;
 
 function labelFromKey(key: string): string {
-  const spaced = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").trim();
+  const spaced = key
+    .replaceAll(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replaceAll(/[_-]+/g, " ")
+    .trim();
   return spaced ? spaced[0].toUpperCase() + spaced.slice(1) : key;
 }
 
@@ -87,7 +88,7 @@ export function bind<T extends Record<string, number | string | boolean>>(
     onCommit?: (key: keyof T) => void;
   } = {},
 ): ControlSpec[] {
-  const defaults = { ...target, ...(opts.defaults ?? {}) } as T;
+  const defaults = { ...target, ...opts.defaults } as T;
   const rows: ControlSpec[] = [];
 
   for (const [rawKey, def] of Object.entries(schema) as [string, FieldDef | undefined][]) {
@@ -178,7 +179,7 @@ export function bind<T extends Record<string, number | string | boolean>>(
         presets: def.presets,
         hint: def.hint,
         modes: def.modes,
-        defaultValue: typeof base === "string" ? base : def.presets[0]?.[0] ?? "ffffff",
+        defaultValue: typeof base === "string" ? base : (def.presets[0]?.[0] ?? "ffffff"),
         get: () => String(target[key]),
         set: (v) => emit(v as T[keyof T]),
         commit,

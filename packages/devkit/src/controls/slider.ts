@@ -166,7 +166,7 @@ export function buildSliderControl(row: RangeControl | FramesControl, ctx: Contr
     if (!editing) return;
     editing = false;
     if (commit) {
-      const parsed = Number.parseFloat(input.value.replace(/[^\d.+-]/g, ""));
+      const parsed = Number.parseFloat(input.value.replaceAll(/[^\d.+-]/g, ""));
       if (Number.isFinite(parsed)) applyValue(parsed, step, false);
       row.commit?.();
     }

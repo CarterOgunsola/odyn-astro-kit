@@ -27,7 +27,7 @@ const CRC_TABLE = (() => {
 
 function crc32(data: Uint8Array): number {
   let c = 0xffffffff;
-  for (let i = 0; i < data.length; i++) c = CRC_TABLE[(c ^ data[i]) & 255] ^ (c >>> 8);
+  for (const byte of data) c = CRC_TABLE[(c ^ byte) & 255] ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
 }
 
@@ -49,7 +49,7 @@ export function zip(files: ZipEntry[]): Blob {
     head.setUint32(18, data.length, true);
     head.setUint32(22, data.length, true);
     head.setUint16(26, n.length, true);
-    body.push(head, n, data.slice());
+    body.push(head, n, new Uint8Array(data));
     const entry = new DataView(new ArrayBuffer(46));
     entry.setUint32(0, 0x02014b50, true);
     entry.setUint16(4, 20, true);

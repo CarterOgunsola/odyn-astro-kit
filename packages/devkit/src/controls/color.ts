@@ -3,7 +3,8 @@ import { clamp, type ColorControl, type ControlContext } from "./context";
 
 export function buildColorControl(row: ColorControl, ctx: ControlContext): HTMLElement {
   const normalize = (hex: string) => hex.replace("#", "").trim().toLowerCase();
-  const nameOf = (hex: string) => (row.presets.find(([v]) => normalize(v) === normalize(hex)) ?? [null, "Custom"])[1];
+  const nameOf = (hex: string) =>
+    (row.presets.find(([v]) => normalize(v) === normalize(hex)) ?? [null, "Custom"])[1];
   const labId = ctx.nextId("l");
   const txtId = ctx.nextId("t");
 
@@ -158,7 +159,9 @@ export function buildColorControl(row: ColorControl, ctx: ControlContext): HTMLE
         ev.preventDefault();
         ctx.closeOpen(true);
       } else if (ev.key === "Tab") {
-        const focusables = [btns.find((b) => b.tabIndex === 0) ?? btns[0], hexInput, wheel].filter(Boolean) as HTMLElement[];
+        const focusables = [btns.find((b) => b.tabIndex === 0) ?? btns[0], hexInput, wheel].filter(
+          Boolean,
+        ) as HTMLElement[];
         const idx = focusables.indexOf(document.activeElement as HTMLElement);
         if ((ev.shiftKey && idx <= 0) || (!ev.shiftKey && idx === focusables.length - 1)) {
           ctx.closeOpen(false);

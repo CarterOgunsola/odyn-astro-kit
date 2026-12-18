@@ -121,11 +121,10 @@ export function createRail(spec: RailSpec): RailHandle {
     wrap.style.insetBlockStart = `${Math.max(8, Math.round(r.top))}px`;
     if (leftSide) {
       wrap.style.insetInlineStart = `${Math.round(r.left - gap - railW)}px`;
-      wrap.style.insetInlineEnd = "auto";
     } else {
       wrap.style.insetInlineStart = `${Math.min(window.innerWidth - railW - 8, Math.round(r.right + gap))}px`;
-      wrap.style.insetInlineEnd = "auto";
     }
+    wrap.style.insetInlineEnd = "auto";
   };
 
   if (spec.anchor) {
@@ -138,7 +137,10 @@ export function createRail(spec: RailSpec): RailHandle {
     }
     if (typeof MutationObserver !== "undefined") {
       const mo = new MutationObserver(syncAnchor);
-      mo.observe(spec.anchor, { attributes: true, attributeFilter: ["style", "data-side", "data-dock", "data-theme"] });
+      mo.observe(spec.anchor, {
+        attributes: true,
+        attributeFilter: ["style", "data-side", "data-dock", "data-theme"],
+      });
       cleanups.push(() => mo.disconnect());
     }
   }

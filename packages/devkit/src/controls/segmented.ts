@@ -104,7 +104,11 @@ export function buildSegmentedControl(
   return group;
 }
 
-export function buildMultiToggleControl(row: TogglesControl, labId: string, ctx: ControlContext): HTMLElement {
+export function buildMultiToggleControl(
+  row: TogglesControl,
+  labId: string,
+  ctx: ControlContext,
+): HTMLElement {
   const group = document.createElement("div");
   group.className = "odyn-seg";
   group.setAttribute("role", "group");
@@ -125,7 +129,7 @@ export function buildMultiToggleControl(row: TogglesControl, labId: string, ctx:
     const off = !!row.disabled?.();
     for (const b of btns) {
       const state = row.get(b.dataset.value ?? "");
-      b.setAttribute("aria-pressed", state === "mixed" ? "mixed" : String(!!state));
+      b.setAttribute("aria-pressed", state === "mixed" ? "mixed" : String(state));
       b.disabled = off;
     }
   }, group);

@@ -87,15 +87,27 @@ class _Hud {
         hour12: false,
         timeZoneName: "short",
       });
-      return s.replace(/\s+/g, "");
+      return s.replaceAll(/\s+/g, "");
     });
-    this.watch("fps", () => (this.fps ? String(Math.round(this.fps)) : null), (v) => Number(v) < 50);
-    this.watch("p95", () => (this.p95 ? `${this.p95.toFixed(1)}ms` : null), (v) => parseFloat(v) > 20);
+    this.watch(
+      "fps",
+      () => (this.fps ? String(Math.round(this.fps)) : null),
+      (v) => Number(v) < 50,
+    );
+    this.watch(
+      "p95",
+      () => (this.p95 ? `${this.p95.toFixed(1)}ms` : null),
+      (v) => parseFloat(v) > 20,
+    );
     this.watch("mem", () => {
       const m = perfWithMemory();
       return m ? `${Math.round(m.usedJSHeapSize / 1048576)}MB` : null;
     });
-    this.watch("lcp", () => (this.lcp === null ? null : `${(this.lcp / 1000).toFixed(1)}s`), (v) => parseFloat(v) > 2.5);
+    this.watch(
+      "lcp",
+      () => (this.lcp === null ? null : `${(this.lcp / 1000).toFixed(1)}s`),
+      (v) => parseFloat(v) > 2.5,
+    );
     this.watch("vp", () => `${innerWidth}×${innerHeight}@${(devicePixelRatio || 1).toFixed(1)}`);
     this.watch("gl", () => document.documentElement.dataset.gl ?? null);
 
@@ -120,7 +132,15 @@ class _Hud {
     if (!this.bound) {
       this.bound = true;
       document.addEventListener("keydown", (e) => {
-        if (!e.shiftKey || (e.key !== "H" && e.key !== "h") || e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
+        if (
+          !e.shiftKey ||
+          (e.key !== "H" && e.key !== "h") ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.altKey ||
+          isTypingTarget(e.target)
+        )
+          return;
         this.toggle();
       });
       document.addEventListener("astro:page-load", () => {
@@ -193,7 +213,7 @@ class _Hud {
       c.el.hidden = true;
       return;
     }
-    let v: string | null = null;
+    let v: string | null;
     try {
       v = c.read();
     } catch (err) {
