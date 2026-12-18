@@ -52,6 +52,7 @@ class _Conductor {
   private idleCall: (() => void) | null = null;
   private dbg: HTMLElement | null = null;
   private t = { prep: 0, covered: 0, swap: 0, reveal: 0, idle: 0 };
+  private rehearsal = false;
   private route = { from: "", to: "" };
 
   trigger: { type: NavType | "none"; source: Element | null } = { type: "none", source: null };
@@ -69,9 +70,21 @@ class _Conductor {
     return this.state;
   }
 
+  rehearse(): Promise<void> {
+    if (this.disabled || this.state !== "idle") return Promise.resolve();
+    this.rehearsal = true;
+    this.note();
+    return this.cover().then(async () => {
+      const ok = await this.drain();
+      if (ok) this.reveal("boot");
+    });
+  }
+
   hold(p: Promise<unknown>, capMs = this.opts.holdCapMs ?? HOLD_CAP_MS) {
     if (this.disabled || !this.active) return;
-    const cap = new Promise((r) => setTimeout(r, capMs));
+    const cap = new Promise<void>((r) => {
+      setTimeout(r, capMs);
+    });
     this.maxHoldCap = Math.max(this.maxHoldCap, capMs);
     this.holds.push(Promise.race([p.catch(() => {}), cap]));
     this.armWatchdog(this.watchdogMs());
@@ -100,7 +113,9 @@ class _Conductor {
 
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
     this.reduced = mq.matches;
-    mq.addEventListener?.("change", (e) => (this.reduced = e.matches));
+    mq.addEventListener?.("change", (e) => {
+      this.reduced = e.matches;
+    });
 
     const html = document.documentElement;
     const mode = html.getAttribute("data-conductor");
@@ -127,7 +142,9 @@ class _Conductor {
   }
 
   private async playEntry(mode: "boot" | "fast") {
-    await new Promise((r) => setTimeout(r, mode === "boot" ? 200 : 120));
+    await new Promise<void>((r) => {
+      setTimeout(r, mode === "boot" ? 200 : 120);
+    });
     if (this.state !== "boot" && this.state !== "covered") return;
     await this.fontsSettled(mode === "boot" ? undefined : 300);
     let pending = this.holds.splice(0);
@@ -148,7 +165,7 @@ class _Conductor {
     window.addEventListener(
       "popstate",
       (e) => {
-        this.uaSwipe = e.hasUAVisualTransition;
+        this.uaSwipe = !!(e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition;
       },
       { capture: true },
     );
@@ -166,7 +183,9 @@ class _Conductor {
         if (this.disabled || e.defaultPrevented) return;
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         const a = (e.target as Element | null)?.closest?.("a[href], area[href]") as
-          HTMLAnchorElement | SVGAElement | null;
+          | HTMLAnchorElement
+          | SVGAElement
+          | null;
         if (!a) return;
         const href = a instanceof HTMLElement ? a.href : a.href.baseVal;
         if (!href) return;
@@ -238,7 +257,7 @@ class _Conductor {
       this.coverAt = performance.now();
       this.pendingTo = e.to?.href ?? null;
       const covered = this.cover();
-      const nav = ++this.navSeq;
+      const navId = ++this.navSeq;
       this.swapSeen = false;
       this.inFlight = true;
       e.loader = async () => {
@@ -247,7 +266,7 @@ class _Conductor {
           if (e.defaultPrevented) return;
           window.setTimeout(() => {
             if (
-              this.navSeq === nav &&
+              this.navSeq === navId &&
               !this.swapSeen &&
               (this.state === "covered" || this.state === "covering")
             )
@@ -257,7 +276,7 @@ class _Conductor {
           if ((err as Error)?.name !== "AbortError") this.forceClear();
           throw err;
         } finally {
-          if (this.navSeq === nav) this.inFlight = false;
+          if (this.navSeq === navId) this.inFlight = false;
         }
       };
     });
@@ -278,16 +297,7 @@ class _Conductor {
       if (this.disabled) return;
       if (this.carve !== "conductor" && this.carve !== "none") this.focusHeading();
       const drainThenReveal = async () => {
-        if (this.state !== "covered") return;
-        const nav = this.navSeq;
-        let pending = this.holds.splice(0);
-        while (pending.length) {
-          this.armWatchdog(this.watchdogMs());
-          await Promise.all(pending);
-          if (this.navSeq !== nav || this.state !== "covered") return;
-          pending = this.holds.splice(0);
-        }
-        this.reveal("nav");
+        if (await this.drain()) this.reveal("nav");
       };
       if (this.state === "covering") void this.coverPromise?.then(drainThenReveal);
       else if (this.state === "covered") void drainThenReveal();
@@ -297,6 +307,19 @@ class _Conductor {
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && this.tl && this.tl.progress() < 1) this.tl.progress(1);
     });
+  }
+
+  private async drain(): Promise<boolean> {
+    if (this.state !== "covered") return false;
+    const nav = this.navSeq;
+    let pending = this.holds.splice(0);
+    while (pending.length) {
+      this.armWatchdog(this.watchdogMs());
+      await Promise.all(pending);
+      if (this.navSeq !== nav || this.state !== "covered") return false;
+      pending = this.holds.splice(0);
+    }
+    return true;
   }
 
   private cover(): Promise<void> {
@@ -313,7 +336,7 @@ class _Conductor {
         : 1;
     if (this.state === "revealing" && this.tl) {
       const rt = this.tl as gsap.core.Timeline;
-      rt.getTweensOf(this.panel).forEach((t) => t.kill());
+      rt.getTweensOf(this.panel!).forEach((t) => t.kill());
       if (this.idleCall) rt.remove(this.idleCall);
     }
     this.tl = null;
@@ -421,6 +444,7 @@ class _Conductor {
   }
 
   private setIdle() {
+    this.rehearsal = false;
     this.clearWatchdog();
     this.releaseLock();
     this.setInert(false);
@@ -454,7 +478,7 @@ class _Conductor {
   }
 
   private ctx(): LegContext {
-    return { panel: this.panel!, reduced: this.reduced };
+    return { panel: this.panel!, reduced: this.reduced, rehearsal: this.rehearsal };
   }
 
   private killTl() {
@@ -463,7 +487,9 @@ class _Conductor {
   }
 
   private fontsSettled(ms = 2000): Promise<unknown> {
-    const cap = new Promise((r) => setTimeout(r, ms));
+    const cap = new Promise<void>((r) => {
+      setTimeout(r, ms);
+    });
     try {
       return Promise.race([document.fonts.ready, cap]);
     } catch {
@@ -495,9 +521,9 @@ class _Conductor {
     if (!this.dbg) return;
     const ms = (a: number, b: number) => (a && b && b >= a ? `${Math.round(b - a)}ms` : "-");
     const src = this.trigger.source;
-    const tag = src ? `<${src.tagName.toLowerCase()}${src.id ? `#${src.id}` : ""}>` : "-";
+    const tag = src ? `<${src.tagName.toLowerCase()}${src.id ? "#" + src.id : ""}>` : "-";
     this.dbg.textContent = [
-      `state ${this.state}${this.inFlight ? " · in flight" : ""}`,
+      `state ${this.state}${this.inFlight ? " · in flight" : ""}${this.rehearsal ? " · rehearsal" : ""}`,
       `nav   ${this.trigger.type} via ${tag}`,
       `route ${this.route.from || "-"} → ${this.route.to || "-"}  [${this.carve}]`,
       `lock  ${this.lockToken ? "scroll" : "-"}  holds ${this.holds.length}`,
