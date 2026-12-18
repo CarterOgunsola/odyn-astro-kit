@@ -1,13 +1,12 @@
 {
   "name": "@odyn/lifecycle",
-  "version": "0.1.0",
-  "description": "The two-tier module lifecycle for an Astro site with a client router: globals that init once, pages that mount and tear down, one frame clock, one resize hub.",
+  "version": "0.2.0",
+  "description": "Two-tier module lifecycle, safe mounting, unified Frame clock, batched resize hub, and createApp().",
   "type": "module",
-  "private": true,
   "exports": {
     ".": "./src/index.ts"
   },
   "peerDependencies": {
-    "gsap": "^3.15.0"
+    "gsap": ">=3.12.0"
   }
 }
