@@ -4,7 +4,9 @@ export function mediaHold(root: ParentNode = document, capMs = 1500): Promise<vo
   const decoded = Promise.all(
     imgs.map((img) => (typeof img.decode === "function" ? img.decode() : Promise.resolve()).catch(() => {})),
   ).then(() => {});
-  const cap = new Promise<void>((r) => setTimeout(r, capMs));
+  const cap = new Promise<void>((r) => {
+    setTimeout(r, capMs);
+  });
   return Promise.race([decoded, cap]);
 }
 
@@ -54,7 +56,9 @@ export class Preloader {
         this.subs.forEach((fn) => fn(this.progress));
       }),
     ).then(() => {});
-    const stop = new Promise<void>((r) => (this.release = r));
+    const stop = new Promise<void>((r) => {
+      this.release = r;
+    });
     if (this.aborted) return Promise.resolve();
     return Promise.race([all, stop]);
   }

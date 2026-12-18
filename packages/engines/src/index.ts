@@ -25,7 +25,9 @@ export function createEngines(opts: EnginesOptions) {
       p = started;
       let settled = false;
       started.then(
-        () => (settled = true),
+        () => {
+          settled = true;
+        },
         () => {
           settled = true;
           loads.delete(e.name);
@@ -47,14 +49,15 @@ export function createEngines(opts: EnginesOptions) {
     },
     mount() {
       const token = swap;
-      for (const e of engines) {
-        const here = !!document.querySelector(e.when);
-        if (!here && !(e.sticky && loads.has(e.name))) continue;
-        const p = loadOf(e).then((init) => {
+      const start = (e: Engine) =>
+        loadOf(e).then((init) => {
           if (token !== swap) return;
           safe(e.name, init);
         });
-        hold(p, holdCapMs);
+      for (const e of engines) {
+        const here = !!document.querySelector(e.when);
+        if (!here && !(e.sticky && loads.has(e.name))) continue;
+        hold(start(e), holdCapMs);
       }
     },
     prefetch(pathname: string) {
