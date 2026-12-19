@@ -251,8 +251,7 @@ class _Reveal {
       });
       return;
     }
-    if (on) item.split?.reveal();
-    else item.split?.conceal();
+    item.split?.setPlace(place);
     const targets = item.split ? item.split.lines() : item.targets;
     const stagger = spread(targets.length, timing.line);
     if (!on && was !== "on") {
@@ -260,7 +259,8 @@ class _Reveal {
       return;
     }
     targets.forEach((t) => {
-      if (!(t as { _gsap?: unknown })._gsap) gsap.set(t, { yPercent: was === "on" ? 0 : 110, y: 0 });
+      if (!(t as { _gsap?: unknown })._gsap)
+        gsap.set(t, { yPercent: was === "on" ? 0 : was === "after" ? -110 : 110, y: 0 });
     });
     gsap.to(targets, {
       yPercent: on ? 0 : place === "after" ? -110 : 110,

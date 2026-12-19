@@ -2,10 +2,15 @@ import gsap from "gsap";
 import { onResize } from "@odyn/lifecycle";
 
 const WS = /[ \t\n\r\f]+/;
+const WS_G = /[ \t\n\r\f]+/g;
+const SR_STYLE =
+  "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0";
+
+export type SplitPlace = "before" | "on" | "after";
 
 export class LineSplit {
   private original: string;
-  private hidden = true;
+  private place: SplitPlace = "before";
   private destroyed = false;
   private offResize: () => void;
   private measuredW = 0;
@@ -19,7 +24,7 @@ export class LineSplit {
         this.measuredW = this.el.isConnected ? this.contentWidth() : 0;
       },
       write: () => {
-        if (this.measuredW && this.measuredW !== this.splitW) this.split();
+        if (this.measuredW > 0 && this.measuredW !== this.splitW) this.split();
       },
     });
     if (document.fonts && document.fonts.status !== "loaded") {
@@ -31,12 +36,16 @@ export class LineSplit {
     return [...this.el.querySelectorAll<HTMLElement>(".y")];
   }
 
-  reveal() {
-    this.hidden = false;
+  setPlace(place: SplitPlace) {
+    this.place = place;
   }
 
-  conceal() {
-    this.hidden = true;
+  reveal() {
+    this.place = "on";
+  }
+
+  conceal(place: Exclude<SplitPlace, "on"> = "before") {
+    this.place = place;
   }
 
   destroy() {
@@ -78,17 +87,23 @@ export class LineSplit {
     const esc = (t: string) => t.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
     const EL = "\uE000";
     const BR = "\uE001";
-    const els: HTMLElement[] = [];
+    const els: Element[] = [];
     let flat = "";
+    const plainParts: string[] = [];
     src.childNodes.forEach((n) => {
-      if (n.nodeType === Node.TEXT_NODE) flat += esc(n.textContent ?? "");
-      else if (n.nodeType === Node.ELEMENT_NODE) {
-        if ((n as HTMLElement).tagName === "BR") {
+      if (n.nodeType === Node.TEXT_NODE) {
+        const text = n.textContent ?? "";
+        flat += esc(text);
+        plainParts.push(text);
+      } else if (n instanceof Element) {
+        if (n.tagName === "BR") {
           flat += ` ${BR} `;
+          plainParts.push(" ");
           return;
         }
         flat += `${EL}${els.length}${EL}`;
-        els.push(n as HTMLElement);
+        els.push(n);
+        plainParts.push(n.textContent ?? "");
       }
     });
     const tokens = flat.trim().split(WS).filter(Boolean);
@@ -110,15 +125,18 @@ export class LineSplit {
 
     const layout = (words: string[]) => {
       el.innerHTML = words.map((w, i) => (w === BR ? "<br>" : `<span data-w="${i}">${w}</span>`)).join(" ");
-      return [...el.querySelectorAll<HTMLElement>(":scope > [data-w]")].map((s) => {
-        const only = s.childNodes.length === 1 ? s.firstElementChild : null;
-        const box = only instanceof HTMLElement && getComputedStyle(only).display !== "inline" ? only : null;
-        return {
-          i: Number(s.dataset.w),
-          top: (box ?? s).offsetTop,
-          wraps: !box && s.getClientRects().length > 1,
-        };
-      });
+      return [...el.children]
+        .filter((s): s is HTMLElement => s instanceof HTMLElement && "w" in s.dataset)
+        .map((s) => {
+          const only = s.childNodes.length === 1 ? s.firstElementChild : null;
+          const box =
+            only instanceof HTMLElement && getComputedStyle(only).display !== "inline" ? only : null;
+          return {
+            i: Number(s.dataset.w),
+            top: (box ?? s).offsetTop,
+            wraps: !box && s.getClientRects().length > 1,
+          };
+        });
     };
 
     let words = tokens.map((t) => (t === BR ? BR : whole(t)));
@@ -139,11 +157,16 @@ export class LineSplit {
       top = p.top;
     }
 
-    const y = this.hidden ? 110 : 0;
-    el.innerHTML = lines
-      .map(
-        (l) => `<span class="y_"><span class="y" style="transform:translate3d(0,${y}%,0)">${l}</span></span>`,
-      )
-      .join("");
+    const y = this.place === "on" ? 0 : this.place === "after" ? -110 : 110;
+    const plain = esc(plainParts.join("").replaceAll(WS_G, " ").trim());
+    const sr = plain ? `<span data-split-sr style="${SR_STYLE}">${plain}</span>` : "";
+    el.innerHTML =
+      sr +
+      lines
+        .map(
+          (l) =>
+            `<span class="y_" aria-hidden="true"><span class="y" style="transform:translate3d(0,${y}%,0)">${l}</span></span>`,
+        )
+        .join("");
   }
 }
