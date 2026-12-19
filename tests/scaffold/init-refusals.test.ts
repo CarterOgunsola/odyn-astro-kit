@@ -34,8 +34,8 @@ const make = (project: string, identity = true) => {
 const cases: Case[] = [
   {
     name: "the starter's own name",
-    project: "odyn-astro-starter",
-    expect: "still called odyn-astro-starter",
+    project: "odyn-astro-kit",
+    expect: "still called odyn-astro-kit",
   },
   { name: "a bad PROJECT_NAME", project: "site", env: { PROJECT_NAME: "My Site" }, expect: "must be a slug" },
   {

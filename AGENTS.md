@@ -72,7 +72,7 @@ astro dev status | logs | stop
 
 ## When you change a file that came from the starter
 
-Open the pull request against `odyn-astro-starter` in the same session, or add a line to `docs/upstream.md` with the file, the change and the reason. The starter is a snapshot. Improvements flow back by hand.
+Open the pull request against `odyn-astro-kit` in the same session, or add a line to `docs/upstream.md` with the file, the change and the reason. The kit is a snapshot. Improvements flow back by hand.
 
 ## Documentation map
 

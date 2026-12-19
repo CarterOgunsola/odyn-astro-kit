@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "odyn-astro-starter",
+      "name": "odyn-astro-kit",
       "dependencies": {
         "@astrojs/rss": "4.0.19",
         "@astrojs/sitemap": "3.7.4",

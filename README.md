@@ -1,4 +1,4 @@
-# odyn-astro-starter
+# odyn-astro-kit
 
 A personal Astro starter for experiential sites. It is the code I keep from every project. The transition conductor, lazy engines, a markup-driven reveal system, one frame clock, SCSS tokens and type ladders, the SEO head, a Cloudflare Worker deploy, and the instruments I tune all of it with. It is not a design, a CMS or a framework.
 
@@ -9,7 +9,7 @@ Born from Astro `minimal`. Read `docs/principles.md` before adding anything. The
 1. **Scaffold.** Use this template on GitHub, or clone without history:
 
    ```
-   bunx giget@latest gh:CarterOgunsola/odyn-astro-starter my-site
+   bunx giget@latest gh:CarterOgunsola/odyn-astro-kit my-site
    cd my-site && bun install && bun run init
    ```
 

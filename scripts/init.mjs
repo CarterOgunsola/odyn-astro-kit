@@ -42,9 +42,9 @@ if (pkg.starter?.initialised) {
   const inGit = !!git("rev-parse --is-inside-work-tree");
   const replaceHistory = inGit && !args.has("--keep-history");
 
-  if (name === "odyn-astro-starter" && !force)
+  if (name === "odyn-astro-kit" && !force)
     refuse(
-      "the project is still called odyn-astro-starter. Run init in a project made from the template, or set PROJECT_NAME.",
+      "the project is still called odyn-astro-kit. Run init in a project made from the template, or set PROJECT_NAME.",
     );
   if (inGit && !force) {
     if (git("status --porcelain"))
@@ -60,7 +60,7 @@ if (pkg.starter?.initialised) {
 
   const described = git("describe --tags --abbrev=0");
   const stamp = {
-    name: "odyn-astro-starter",
+    name: "odyn-astro-kit",
     initialised: true,
     ref: described || pkg.starter?.ref || null,
     head: described ? git("rev-parse HEAD") : null,
@@ -96,7 +96,7 @@ if (pkg.starter?.initialised) {
   if (notice) {
     await writeFile(
       resolve(root, "THIRD-PARTY-NOTICES.md"),
-      `# Third-party notices\n\n## odyn-astro-starter\n\nThis project was born from odyn-astro-starter${stamp.ref ? ` (${stamp.ref})` : ""}, used under the MIT License:\n\n\`\`\`\n${notice.trim()}\n\`\`\`\n\n## GSAP\n\nGSAP is used under its standard license (gsap.com/standard-license).\n`,
+      `# Third-party notices\n\n## odyn-astro-kit\n\nThis project was born from odyn-astro-kit${stamp.ref ? ` (${stamp.ref})` : ""}, used under the MIT License:\n\n\`\`\`\n${notice.trim()}\n\`\`\`\n\n## GSAP\n\nGSAP is used under its standard license (gsap.com/standard-license).\n`,
     );
     console.log("✓ THIRD-PARTY-NOTICES.md: the starter's MIT notice and GSAP's license");
   }
@@ -117,7 +117,7 @@ if (pkg.starter?.initialised) {
     try {
       execSync("git init -q", { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
       await writeFile(resolve(root, ".git/info/exclude"), ".git.starter/\n", { flag: "a" });
-      execSync("git add -A && git commit -q -m 'chore: born from odyn-astro-starter'", {
+      execSync("git add -A && git commit -q -m 'chore: born from odyn-astro-kit'", {
         cwd: root,
         stdio: ["ignore", "pipe", "pipe"],
       });

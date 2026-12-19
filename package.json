@@ -1,5 +1,5 @@
 {
-  "name": "odyn-astro-starter",
+  "name": "odyn-astro-kit",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -61,7 +61,7 @@
     "wrangler": "4.130.0"
   },
   "starter": {
-    "name": "odyn-astro-starter",
+    "name": "odyn-astro-kit",
     "initialised": false,
     "ref": "v1.0.0",
     "head": null,
