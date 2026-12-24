@@ -42,8 +42,10 @@ test("init --handoff strips the personal tooling and validates green", () => {
     run("git add -A && git commit -q -m seed");
     run("bun run init --handoff");
     for (const f of [
+      ".agents",
       "AGENTS.md",
       "CLAUDE.md",
+      "packages/devkit/AGENTS.md",
       "docs/upstream.md",
       "renovate.json",
       "jsrepo.config.ts",

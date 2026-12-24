@@ -204,9 +204,11 @@ if (args.has("--no-example") && !existsSync(resolve(root, "src/pages/example.ast
 
 if (args.has("--handoff")) {
   for (const f of [
+    ".agents",
     ".claude",
     "CLAUDE.md",
     "AGENTS.md",
+    "packages/devkit/AGENTS.md",
     "docs/upstream.md",
     "renovate.json",
     "jsrepo.config.ts",
