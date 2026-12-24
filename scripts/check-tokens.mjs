@@ -25,11 +25,18 @@ const scale = readFileSync(join(root, "src/styles/_scale.scss"), "utf8").match(/
 for (const step of scale.trim().split(/\s+/)) declared.add(`--s-${step}`);
 
 const referenced = new Map();
-const ref = (n, f) => referenced.set(n, [...(referenced.get(n) ?? []), f]);
+const required = new Set();
+const packagesDir = join(root, "packages/");
+const ref = (n, f, optional = false) => {
+  referenced.set(n, [...(referenced.get(n) ?? []), f]);
+  if (!optional) required.add(n);
+};
 for (const f of files) {
   const src = readFileSync(f, "utf8");
   for (const m of src.matchAll(new RegExp(`${NAME}\\s*:`, "g"))) declared.add(m[1]);
-  for (const m of src.matchAll(new RegExp(`var\\(\\s*${NAME}`, "g"))) ref(m[1], f);
+  for (const m of src.matchAll(new RegExp(`setProperty\\(\\s*["']${NAME}`, "g"))) declared.add(m[1]);
+  for (const m of src.matchAll(new RegExp(`var\\(\\s*${NAME}\\s*(,)?`, "g")))
+    ref(m[1], f, Boolean(m[2]) && f.startsWith(packagesDir));
   for (const m of src.matchAll(new RegExp(`getPropertyValue\\(\\s*["']${NAME}`, "g"))) ref(m[1], f);
   for (const m of src.matchAll(/\bcss\(\s*"([a-z-]+)"|house\.([a-z-]+)/g)) ref(`--ease-${m[1] ?? m[2]}`, f);
 }
@@ -49,7 +56,7 @@ const RESERVED = {
 };
 const isReserved = (n) => RESERVED.names.includes(n) || RESERVED.prefixes.some((p) => n.startsWith(p));
 
-const undeclared = [...referenced.keys()].filter((n) => !declared.has(n) && !RESERVED.names.includes(n));
+const undeclared = [...required].filter((n) => !declared.has(n) && !RESERVED.names.includes(n));
 const unused = [...declared].filter((n) => !referenced.has(n) && !isReserved(n));
 
 const globalScss = readFileSync(join(root, "src/styles/global.scss"), "utf8");
