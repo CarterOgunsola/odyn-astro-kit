@@ -74,6 +74,13 @@ astro dev status | logs | stop
 
 Open the pull request against `odyn-astro-kit` in the same session, or add a line to `docs/upstream.md` with the file, the change and the reason. The kit is a snapshot. Improvements flow back by hand.
 
+## Skills
+
+Read the matching file before you use or change one of these packages.
+
+- `.agents/skills/odyn-core/SKILL.md`: `@odyn/lifecycle`, `@odyn/conductor`, `@odyn/engines`, `@odyn/reveal`
+- `.agents/skills/odyn-devkit/SKILL.md`: `@odyn/devkit`
+
 ## Documentation map
 
 - `README.md`: clone to deploy, the example, what is not included, maintenance
