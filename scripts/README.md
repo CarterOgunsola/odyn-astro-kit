@@ -10,7 +10,7 @@ House tooling. Plain Node scripts with no dependencies of their own; `init --no-
 - `e2e.mjs`: the Playwright suite inside validate, behind a check for Google Chrome.
 - `e2e-plan.mjs`: picks the tests a change can reach and splits them into CI shards by recorded time. `bun run test:plan -- --files src/pages/404.astro` shows the plan for a change (decision 040).
 - `e2e-timings.mjs`: turns a Playwright JSON report into the `{ test: ms }` map the planner reads.
-- `check-tokens.mjs`: every custom property referenced is declared and every declared one is used; every `.text-*` role used is emitted.
+- `check-tokens.mjs`: every custom property referenced is declared (in a file or with `setProperty`) and every declared one is used; a package may read an undeclared one if it gives a fallback; every `.text-*` role used is emitted.
 - `vite-tune.mjs`: the serve-only middleware the tune panel's SAVE posts to.
 - `_util.mjs`: the one kebab and Pascal helper the generators share.
 
