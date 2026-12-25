@@ -22,3 +22,7 @@ SOFTWARE.
 
 The Geist typefaces in src/assets/fonts are licensed separately under the SIL
 Open Font License 1.1; see src/assets/fonts/LICENSE-Geist-OFL.txt.
+
+The Central Icons in packages/devkit/src/icons.ts are licensed separately under
+the Iconists license and are not covered by the MIT License; see
+https://iconists.co/license.
