@@ -32,8 +32,8 @@ a:where(:not([class])) {
   }
 }
 
-button,
-[role="button"] {
+button:where(:not([class*="odyn-"])),
+[role="button"]:where(:not([class*="odyn-"])) {
   transition: transform 0.16s var(--ease-out-quad);
   &:active {
     transform: scale(0.96);

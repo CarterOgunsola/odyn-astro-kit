@@ -25,6 +25,7 @@ No long-term support branches. A project on an older tag reads `docs/migrations/
 - The tune panel is rebuilt: each dial is one row whose fill is the value, scrubbed relative to the value, typed on click, in collapsible groups with a find field; rows take `unit`, `hint` and toggles. SAVE, COPY (the diff), ALL and RESET in the head. The example engine's dials show the grouped form.
 
 - `check-tokens` counts `setProperty` as a declaration and lets a package read an optional property with a fallback, so the synced devkit passes. The unused `--shadow-modal` is removed.
+- The site's button press skips the devkit's controls, so the tune panel's full-width section headers and rows no longer shrink when clicked.
 - Renovate opens pull requests only. Nothing automerges; each update is landed by hand. Astro and TypeScript majors wait for dashboard approval.
 
 ## [1.0.0] - 2026-09-04
